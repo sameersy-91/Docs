@@ -134,6 +134,38 @@ If you specify a value other than `low`, `medium`, or `high`, TaskFlow returns a
 
 TaskFlow doesn't provide a way to view a single task or sort tasks.
 
+### Filter tasks by completion status
+
+To view only completed tasks or only incomplete tasks, add a `completed` query parameter to the request. Use one of the following values: `true` or `false`.
+
+To view completed tasks, send:
+
+```bash
+curl "http://127.0.0.1:5000/tasks?completed=true"
+```
+
+To view incomplete tasks, send:
+
+```bash
+curl "http://127.0.0.1:5000/tasks?completed=false"
+```
+
+TaskFlow returns only the tasks whose completion status matches the value you specify, in the order you created them. If no task matches, TaskFlow returns an empty list: `[]`.
+
+The `completed` value must be lowercase. For example, `True` and `yes` return an error. An empty value also returns an error. See [Troubleshooting](#troubleshooting).
+
+### Combine filters
+
+You can use the `priority` and `completed` query parameters in the same request. Separate them with an ampersand (`&`). TaskFlow returns only the tasks that match both values.
+
+To view incomplete high-priority tasks, send:
+
+```bash
+curl "http://127.0.0.1:5000/tasks?priority=high&completed=false"
+```
+
+If you omit both parameters, TaskFlow returns all tasks.
+
 ## Complete a task
 
 To mark a task as complete, send a `PUT` request to `/tasks/<id>/complete`. Replace `<id>` with the ID of the task.
@@ -183,3 +215,4 @@ The following errors are defined in the TaskFlow source code.
 | `A task title is required.` (HTTP 400) | You create a task without a `title` value, or the `title` value is empty. | Include a non-empty `title` in the JSON body of your request. |
 | `Task not found.` (HTTP 404) | You complete or delete a task, and no task has the ID you specified. | Run `GET /tasks` to view the current tasks and their IDs. Then use an ID from the list. Note that the ID is missing if you deleted the task or restarted TaskFlow. |
 | `Invalid priority. Use low, medium, or high.` (HTTP 400) | You filter tasks with a `priority` value other than `low`, `medium`, or `high`. This includes an empty value. | Use one of the three lowercase values in the `priority` query parameter. |
+| `Invalid completed value. Use true or false.` (HTTP 400) | You filter tasks with a `completed` value other than `true` or `false`. This includes an empty value. | Use `true` or `false`, in lowercase, in the `completed` query parameter. |
